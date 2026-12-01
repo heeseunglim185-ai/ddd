@@ -1,0 +1,866 @@
+<!DOCTYPE html>  <html lang="ko">  
+<head>  
+<meta charset="UTF-8" />  
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+<title>질문서가 — 함께 쌓아가는 독서 질문 위키</title>  
+<style>  
+  :root {  
+    --bg: #f6f3ed;  
+    --surface: #ffffff;  
+    --surface-sub: #fbf9f5;  
+    --ink: #1f2421;  
+    --ink-muted: #5c635e;  
+    --accent: #2c5e4f;  
+    --accent-light: #e7f0ec;  
+    --border: #e2dcd0;  
+    --shadow: 0 2px 10px rgba(31, 36, 33, 0.06);  
+  }  
+  * { box-sizing: border-box; margin: 0; padding: 0; }  
+  body {  
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;  
+    background: var(--bg);  
+    color: var(--ink);  
+    line-height: 1.6;  
+    padding-bottom: 84px;  
+  }  /* 모바일 시뮬레이션 모드 */
+body.mobile-sim {
+background: #222624;
+padding: 24px 0;
+display: flex;
+justify-content: center;
+}
+body.mobile-sim #app-shell {
+width: 390px;
+max-width: 100%;
+height: 812px;
+background: var(--bg);
+border-radius: 36px;
+border: 10px solid #111312;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+position: relative;
+}
+body.mobile-sim #scroll-area {
+flex: 1;
+overflow-y: auto;
+padding-bottom: 84px;
+}
+
+/* 헤더 */
+header {
+background: var(--surface);
+border-bottom: 1px solid var(--border);
+position: sticky;
+top: 0;
+z-index: 20;
+}
+.header-inner {
+max-width: 960px;
+margin: 0 auto;
+padding: 14px 18px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+flex-wrap: wrap;
+}
+.brand {
+display: flex;
+align-items: center;
+gap: 8px;
+cursor: pointer;
+}
+.brand-badge {
+background: var(--accent);
+color: #fff;
+font-weight: 700;
+font-size: 13px;
+padding: 4px 8px;
+border-radius: 6px;
+}
+.brand h1 { font-size: 19px; letter-spacing: -0.02em; }
+.save-status {
+font-size: 12px;
+color: var(--accent);
+background: var(--accent-light);
+padding: 3px 9px;
+border-radius: 99px;
+font-weight: 600;
+}
+.header-actions {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+}
+button {
+font-family: inherit;
+cursor: pointer;
+border: 1px solid var(--border);
+background: var(--surface);
+color: var(--ink);
+padding: 7px 12px;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 600;
+transition: 0.15s;
+}
+button:hover { background: var(--surface-sub); }
+button.primary {
+background: var(--accent);
+color: #fff;
+border-color: var(--accent);
+}
+button.primary:hover { opacity: 0.92; }
+button.small { padding: 4px 9px; font-size: 12px; }
+
+/* 메인 컨테이너 */
+main {
+max-width: 960px;
+margin: 0 auto;
+padding: 18px;
+}
+
+/* 검색 & 카테고리 */
+.toolbar {
+display: flex;
+flex-direction: column;
+gap: 12px;
+margin-bottom: 18px;
+}
+.search-row {
+display: flex;
+gap: 8px;
+}
+input[type="text"], input[type="url"], select, textarea {
+width: 100%;
+padding: 10px 12px;
+border: 1px solid var(--border);
+border-radius: 8px;
+font-family: inherit;
+font-size: 14px;
+background: var(--surface);
+color: var(--ink);
+}
+textarea { min-height: 92px; resize: vertical; }
+.tabs {
+display: flex;
+gap: 6px;
+overflow-x: auto;
+padding-bottom: 4px;
+}
+.tab-btn {
+border-radius: 99px;
+padding: 6px 14px;
+white-space: nowrap;
+}
+.tab-btn.active {
+background: var(--accent);
+color: #fff;
+border-color: var(--accent);
+}
+
+/* 도서 카드 목록 */
+.book-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 14px;
+}
+body.mobile-sim .book-grid {
+grid-template-columns: 1fr;
+}
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 16px;
+box-shadow: var(--shadow);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+gap: 12px;
+}
+.cat-tag {
+display: inline-block;
+font-size: 11px;
+font-weight: 700;
+color: var(--accent);
+background: var(--accent-light);
+padding: 2px 8px;
+border-radius: 4px;
+margin-bottom: 6px;
+}
+.book-title {
+font-size: 17px;
+font-weight: 700;
+margin-bottom: 2px;
+cursor: pointer;
+}
+.book-title:hover { text-decoration: underline; }
+.book-author { font-size: 13px; color: var(--ink-muted); }
+.preview-q {
+font-size: 13.5px;
+color: #363c38;
+background: var(--surface-sub);
+padding: 10px;
+border-radius: 8px;
+border-left: 3px solid var(--accent);
+}
+.card-footer {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+flex-wrap: wrap;
+padding-top: 8px;
+border-top: 1px solid var(--border);
+}
+.book-link {
+font-size: 12px;
+color: var(--accent);
+text-decoration: none;
+font-weight: 600;
+}
+.book-link:hover { text-decoration: underline; }
+
+/* 도서 위키 상세 뷰 */
+.wiki-box {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 20px;
+box-shadow: var(--shadow);
+}
+.wiki-header {
+border-bottom: 1px solid var(--border);
+padding-bottom: 14px;
+margin-bottom: 16px;
+}
+.question-item {
+background: var(--surface-sub);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 14px;
+margin-bottom: 12px;
+}
+.q-text {
+font-size: 15px;
+font-weight: 600;
+margin-bottom: 8px;
+white-space: pre-wrap;
+}
+.q-meta {
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 8px;
+font-size: 12px;
+color: var(--ink-muted);
+}
+.q-badges {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+.inherited-link {
+background: #eef4f1;
+color: var(--accent);
+padding: 2px 8px;
+border-radius: 4px;
+text-decoration: none;
+font-weight: 600;
+}
+
+/* 모달 */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.45);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 50;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+background: var(--surface);
+border-radius: 14px;
+max-width: 480px;
+width: 100%;
+padding: 20px;
+max-height: 90vh;
+overflow-y: auto;
+}
+.form-group { margin-bottom: 12px; }
+.form-group label {
+display: block;
+font-size: 13px;
+font-weight: 700;
+margin-bottom: 4px;
+}
+
+/* 모바일 하단 탭 바 */
+.bottom-nav {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+background: var(--surface);
+border-top: 1px solid var(--border);
+display: none;
+grid-template-columns: repeat(4, 1fr);
+z-index: 30;
+padding: 6px 0;
+}
+body.mobile-sim .bottom-nav {
+position: absolute;
+display: grid;
+}
+@media (max-width: 720px) {
+.bottom-nav { display: grid; }
+}
+.nav-item {
+border: none;
+background: none;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 2px;
+font-size: 11px;
+color: var(--ink-muted);
+padding: 4px 0;
+}
+.nav-item.active { color: var(--accent); font-weight: 700; }
+.nav-icon { font-size: 18px; }
+</style>
+
+</head>  
+<body>  
+<div id="app-shell">  
+  <div id="scroll-area">  
+    <header>  
+      <div class="header-inner">  
+        <div class="brand" onclick="goHome()">  
+          <span class="brand-badge">WIKI</span>  
+          <h1>질문서가</h1>  
+          <span class="save-status" id="saveStatus">자동 저장됨</span>  
+        </div>  
+        <div class="header-actions">  
+          <button onclick="toggleMobileSim()" id="simBtn">📱 모바일 앱 보기</button>  
+          <button onclick="openBackupModal()">💾 백업·복원</button>  
+          <button class="primary" onclick="openNewBookModal()">+ 새 책·질문 등록</button>  
+        </div>  
+      </div>  
+    </header>  <main id="mainView"></main>
+
+  </div>    <!-- 모바일 하단 탭 UI -->    <nav class="bottom-nav">  
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">  
+      <span class="nav-icon">📚</span><span>서재 홈</span>  
+    </button>  
+    <button class="nav-item" id="nav-cats" onclick="switchTab('cats')">  
+      <span class="nav-icon">🧭</span><span>분야 탐색</span>  
+    </button>  
+    <button class="nav-item" id="nav-write" onclick="openNewBookModal()">  
+      <span class="nav-icon">✍️</span><span>질문 쓰기</span>  
+    </button>  
+    <button class="nav-item" id="nav-my" onclick="switchTab('my')">  
+      <span class="nav-icon">🗂️</span><span>내 서재·백업</span>  
+    </button>  
+  </nav>  
+</div>  <!-- 새 책 및 질문 등록 모달 -->  <div class="modal-backdrop" id="bookModal">  
+  <div class="modal">  
+    <h2 style="margin-bottom:12px;">새 도서 및 첫 질문 등록</h2>  
+    <div class="form-group">  
+      <label>분야 선택</label>  
+      <select id="mCategory">  
+        <option value="인문">인문</option>  
+        <option value="고전문학">고전문학</option>  
+        <option value="현대문학">현대문학</option>  
+        <option value="철학">철학</option>  
+        <option value="그림책">그림책</option>  
+      </select>  
+    </div>  
+    <div class="form-group">  
+      <label>도서명 *</label>  
+      <input type="text" id="mTitle" placeholder="예: 노인과 바다" />  
+    </div>  
+    <div class="form-group">  
+      <label>저자 *</label>  
+      <input type="text" id="mAuthor" placeholder="예: 어니스트 헤밍웨이" />  
+    </div>  
+    <div class="form-group">  
+      <label>도서 대표 링크 (선택 — 알라딘·교보문고·도서관 URL)</label>  
+      <input type="url" id="mBookUrl" placeholder="비워두면 도서명 기반 자동 검색 링크가 연결됩니다" />  
+    </div>  
+    <div class="form-group">  
+      <label>첫 번째 독서 질문 *</label>  
+      <textarea id="mQuestion" placeholder="함께 나누고 싶은 발제 질문을 적어주세요."></textarea>  
+    </div>  
+    <div class="form-group">  
+      <label>질문 참고 링크 (선택 — 인터뷰·서평 등)</label>  
+      <input type="url" id="mRefUrl" placeholder="https://..." />  
+    </div>  
+    <div class="form-group">  
+      <label>작성자 닉네임</label>  
+      <input type="text" id="mUser" placeholder="예: 책방지기" value="독서기록자" />  
+    </div>  
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">  
+      <button onclick="closeModal('bookModal')">취소</button>  
+      <button class="primary" onclick="saveNewBook()">등록하기</button>  
+    </div>  
+  </div>  
+</div>  <!-- 백업 및 복원 모달 -->  <div class="modal-backdrop" id="backupModal">  
+  <div class="modal">  
+    <h2 style="margin-bottom:8px;">데이터 백업 및 복원</h2>  
+    <p style="font-size:13px; color:var(--ink-muted); margin-bottom:14px;">  
+      작성한 모든 질문은 브라우저에 자동 저장됩니다. 기기 변경이나 캐시 삭제에 대비해 파일로 보관하세요.  
+    </p>  
+    <div style="display:flex; flex-direction:column; gap:10px;">  
+      <button class="primary" onclick="exportJson()">⬇️ 현재 질문서가 JSON 파일로 저장</button>  
+      <label style="border:1px dashed var(--accent); padding:12px; border-radius:8px; text-align:center; cursor:pointer; font-size:13px; font-weight:600; color:var(--accent);">  
+        ⬆️ 백업 파일(.json) 불러오기 (기존 데이터와 병합)  
+        <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />  
+      </label>  
+    </div>  
+    <div style="display:flex; justify-content:flex-end; margin-top:16px;">  
+      <button onclick="closeModal('backupModal')">닫기</button>  
+    </div>  
+  </div>  
+</div>  <script>  
+  const STORAGE_KEY = "jilmun_seoga_wiki_v1";  
+  const CATEGORIES = ["전체", "인문", "고전문학", "현대문학", "철학", "그림책"];  
+  
+  const INITIAL_BOOKS = [  
+    {  
+      id: "b1",  
+      category: "인문",  
+      title: "사피엔스",  
+      author: "유발 하라리",  
+      bookUrl: "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=%EC%82%AC%ED%94%BC%EC%97%94%EC%8A%A4",  
+      questions: [  
+        { id: "q101", text: "인류를 지배하게 만든 '허구(상상의 질서)' 중 오늘날 내 삶을 가장 강하게 움직이는 믿음은 무엇인가요?", author: "인문산책", likes: 7, refUrl: "", mine: false, updatedAt: "2026-11-20" },  
+        { id: "q102", text: "농업혁명을 '역사상 최대의 사기'라고 본 저자의 시선에 동의하시나요? 기술 발전과 행복의 관계를 이야기해 봅시다.", author: "서재지기", likes: 4, refUrl: "", mine: false, updatedAt: "2026-11-24" }  
+      ]  
+    },  
+    {  
+      id: "b2",  
+      category: "고전문학",  
+      title: "노인과 바다",  
+      author: "어니스트 헤밍웨이",  
+      bookUrl: "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=%EB%85%B8%EC%9D%B8%EA%B3%BC+%EB%B0%94%EB%8B%A4",  
+      questions: [  
+        { id: "q201", text: "뼈만 남은 청새치를 항구로 끌고 돌아온 산티아고의 항해는 승리일까요, 패배일까요?", author: "고전읽기", likes: 9, refUrl: "", mine: false, updatedAt: "2026-11-22" }  
+      ]  
+    },  
+    {  
+      id: "b3",  
+      category: "현대문학",  
+      title: "스토너",  
+      author: "존 윌리엄스",  
+      bookUrl: "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=%EC%8A%A4%ED%86%A0%EB%84%88",  
+      questions: [  
+        { id: "q301", text: "평범하고 고요했던 윌리엄 스토너의 삶이 독자들에게 깊은 울림을 주는 이유는 무엇일까요?", author: "문장수집가", likes: 11, refUrl: "", mine: false, updatedAt: "2026-11-25" }  
+      ]  
+    },  
+    {  
+      id: "b4",  
+      category: "철학",  
+      title: "월든",  
+      author: "헨리 데이비드 소로우",  
+      bookUrl: "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=%EC%9B%94%EB%93%A0",  
+      questions: [  
+        { id: "q401", text: "지금 내 일상에서 '불필요한 소유'를 하나만 덜어낸다면 무엇을 비우고 싶나요?", author: "숲속사유", likes: 6, refUrl: "", mine: false, updatedAt: "2026-11-27" }  
+      ]  
+    },  
+    {  
+      id: "b5",  
+      category: "그림책",  
+      title: "미소짓는 물고기",  
+      author: "지미",  
+      bookUrl: "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=%EB%AF%B8%EC%86%8C%EC%A7%93%EB%8A%94+%EB%AC%BC%EA%B3%A0%EA%B8%B0",  
+      questions: [  
+        { id: "q501", text: "어항 속 물고기를 바다로 놓아주는 장면에서 주인공은 무엇을 함께 놓아주었을까요?", author: "그림책테라피", likes: 8, refUrl: "", mine: false, updatedAt: "2026-11-29" }  
+      ]  
+    }  
+  ];  
+  
+  let state = {  
+    books: [],  
+    selectedCategory: "전체",  
+    searchQuery: "",  
+    activeBookId: null,  
+    onlyMine: false  
+  };  
+  
+  function loadData() {  
+    try {  
+      const raw = localStorage.getItem(STORAGE_KEY);  
+      if (raw) {  
+        const parsed = JSON.parse(raw);  
+        if (Array.isArray(parsed) && parsed.length > 0) {  
+          state.books = parsed;  
+          return;  
+        }  
+      }  
+    } catch (e) {}  
+    state.books = JSON.parse(JSON.stringify(INITIAL_BOOKS));  
+    saveData();  
+  }  
+  
+  function saveData() {  
+    try {  
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.books));  
+      const now = new Date();  
+      const t = now.getHours().toString().padStart(2,"0") + ":" + now.getMinutes().toString().padStart(2,"0");  
+      document.getElementById("saveStatus").textContent = "자동 저장됨 (" + t + ")";  
+    } catch (e) {}  
+  }  
+  
+  function getResolvedBookUrl(book) {  
+    if (book.bookUrl && book.bookUrl.trim()) return book.bookUrl.trim();  
+    return "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=" + encodeURIComponent(book.title + " " + book.author);  
+  }  
+  
+  function escapeHtml(str) {  
+    return String(str || "")  
+      .replace(/&/g, "&amp;")  
+      .replace(/</g, "&lt;")  
+      .replace(/>/g, "&gt;")  
+      .replace(/"/g, "&quot;");  
+  }  
+  
+  function render() {  
+    const main = document.getElementById("mainView");  
+    if (state.activeBookId) {  
+      const book = state.books.find(b => b.id === state.activeBookId);  
+      if (book) {  
+        renderBookWiki(main, book);  
+        return;  
+      }  
+      state.activeBookId = null;  
+    }  
+    renderHome(main);  
+  }  
+  
+  function renderHome(container) {  
+    const q = state.searchQuery.trim().toLowerCase();  
+    const filtered = state.books.filter(b => {  
+      const matchCat = state.selectedCategory === "전체" || b.category === state.selectedCategory;  
+      const matchMine = !state.onlyMine || b.questions.some(item => item.mine);  
+      const matchSearch = !q ||  
+        b.title.toLowerCase().includes(q) ||  
+        b.author.toLowerCase().includes(q) ||  
+        b.questions.some(item => item.text.toLowerCase().includes(q));  
+      return matchCat && matchMine && matchSearch;  
+    });  
+  
+    const tabsHtml = CATEGORIES.map(cat =>  
+      `<button class="tab-btn ${state.selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>`  
+    ).join("");  
+  
+    const cardsHtml = filtered.length === 0  
+      ? `<div class="card"><p style="color:var(--ink-muted);">조건에 맞는 도서나 질문이 없습니다. 새 질문을 등록해 보세요!</p></div>`  
+      : filtered.map(book => {  
+          const url = getResolvedBookUrl(book);  
+          const topQ = book.questions[0] ? escapeHtml(book.questions[0].text) : "등록된 질문이 없습니다.";  
+          return `  
+            <div class="card">  
+              <div>  
+                <span class="cat-tag">${escapeHtml(book.category)}</span>  
+                <div class="book-title" onclick="openBook('${book.id}')">${escapeHtml(book.title)}</div>  
+                <div class="book-author">${escapeHtml(book.author)} · 질문 ${book.questions.length}개</div>  
+                <div class="preview-q" style="margin-top:10px;">“${topQ}”</div>  
+              </div>  
+              <div class="card-footer">  
+                <a class="book-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">🔗 도서 정보 보기 ↗</a>  
+                <button class="small primary" onclick="openBook('${book.id}')">질문 열람·참여</button>  
+              </div>  
+            </div>  
+          `;  
+        }).join("");  
+  
+    container.innerHTML = `  
+      <div class="toolbar">  
+        <div class="search-row">  
+          <input type="text" placeholder="도서명, 저자, 질문 키워드로 검색..." value="${escapeHtml(state.searchQuery)}" oninput="onSearch(this.value)" />  
+          <button onclick="toggleOnlyMine()" style="${state.onlyMine ? 'background:var(--accent-light);color:var(--accent);border-color:var(--accent);' : ''}">  
+            ${state.onlyMine ? '✓ 내 질문만' : '내 질문만'}  
+          </button>  
+        </div>  
+        <div class="tabs">${tabsHtml}</div>  
+      </div>  
+      <div class="book-grid">${cardsHtml}</div>  
+    `;  
+  }  
+  
+  function renderBookWiki(container, book) {  
+    const bookUrl = getResolvedBookUrl(book);  
+    const qListHtml = book.questions.map((item, idx) => `  
+      <div class="question-item">  
+        <div class="q-text">Q${idx + 1}. ${escapeHtml(item.text)}</div>  
+        <div class="q-meta">  
+          <div class="q-badges">  
+            <span>작성: <strong>${escapeHtml(item.author)}</strong> (${item.updatedAt})</span>  
+            <a class="inherited-link" href="${escapeHtml(bookUrl)}" target="_blank" rel="noopener">📘 《${escapeHtml(book.title)}》 연결 링크 ↗</a>  
+            ${item.refUrl ? `<a class="inherited-link" href="${escapeHtml(item.refUrl)}" target="_blank" rel="noopener">📎 참고 링크 ↗</a>` : ''}  
+          </div>  
+          <div style="display:flex; gap:6px;">  
+            <button class="small" onclick="likeQuestion('${book.id}','${item.id}')">👍 공감 ${item.likes}</button>  
+            <button class="small" onclick="copyText(${JSON.stringify(item.text)})">복사</button>  
+            <button class="small" onclick="editQuestion('${book.id}','${item.id}')">수정</button>  
+          </div>  
+        </div>  
+      </div>  
+    `).join("");  
+  
+    container.innerHTML = `  
+      <div style="margin-bottom:12px;">  
+        <button onclick="goHome()">← 전체 서재 목록으로</button>  
+      </div>  
+      <div class="wiki-box">  
+        <div class="wiki-header">  
+          <span class="cat-tag">${escapeHtml(book.category)}</span>  
+          <h2 style="font-size:22px; margin:4px 0;">${escapeHtml(book.title)}</h2>  
+          <p style="font-size:14px; color:var(--ink-muted); margin-bottom:10px;">저자: ${escapeHtml(book.author)} · 누적 발제 질문 ${book.questions.length}개</p>  
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">  
+            <a href="${escapeHtml(bookUrl)}" target="_blank" rel="noopener" style="display:inline-block; padding:6px 12px; background:var(--accent-light); color:var(--accent); border-radius:8px; text-decoration:none; font-size:13px; font-weight:700;">  
+              🔗 연결된 도서 페이지 열기 ↗  
+            </a>  
+            <button class="small" onclick="editBookUrl('${book.id}')">도서 링크 수정</button>  
+            <button class="small" onclick="copyAllQuestions('${book.id}')">📋 발제문 전체 복사</button>  
+          </div>  
+        </div>  
+  
+        <h3 style="font-size:16px; margin-bottom:10px;">누적 독서 질문 (위키 문서)</h3>  
+        ${qListHtml}  
+  
+        <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">  
+          <h4 style="font-size:15px; margin-bottom:8px;">✍️ 이 책에 새로운 질문 이어 쓰기</h4>  
+          <div class="form-group">  
+            <textarea id="newQText" placeholder="이 책을 읽으며 떠오른 질문을 자유롭게 덧붙여 주세요."></textarea>  </div>  
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">  
+        <input type="text" id="newQAuthor" placeholder="작성자 닉네임" value="독서기록자" />  
+        <input type="url" id="newQRef" placeholder="질문 참고 링크 (선택)" />  
+      </div>  
+      <button class="primary" onclick="addQuestion('${book.id}')">질문 업로드하기</button>  
+    </div>  
+  </div>  
+`;
+
+}
+
+function selectCategory(cat) {
+state.selectedCategory = cat;
+state.activeBookId = null;
+render();
+}
+function onSearch(val) {
+state.searchQuery = val;
+render();
+}
+function toggleOnlyMine() {
+state.onlyMine = !state.onlyMine;
+render();
+}
+function openBook(id) {
+state.activeBookId = id;
+render();
+}
+function goHome() {
+state.activeBookId = null;
+render();
+}
+
+function addQuestion(bookId) {
+const text = document.getElementById("newQText").value.trim();
+const author = document.getElementById("newQAuthor").value.trim() || "익명독자";
+const refUrl = document.getElementById("newQRef").value.trim();
+if (!text) return alert("질문 내용을 입력해 주세요.");
+const book = state.books.find(b => b.id === bookId);
+if (!book) return;
+book.questions.push({
+id: "q" + Date.now(),
+text,
+author,
+likes: 1,
+refUrl,
+mine: true,
+updatedAt: new Date().toISOString().slice(0, 10)
+});
+saveData();
+render();
+}
+
+function editQuestion(bookId, qId) {
+const book = state.books.find(b => b.id === bookId);
+const q = book && book.questions.find(item => item.id === qId);
+if (!q) return;
+const next = prompt("질문 문장을 수정하세요 (위키 공동 편집):", q.text);
+if (next && next.trim()) {
+q.text = next.trim();
+q.mine = true;
+q.updatedAt = new Date().toISOString().slice(0, 10);
+saveData();
+render();
+}
+}
+
+function editBookUrl(bookId) {
+const book = state.books.find(b => b.id === bookId);
+if (!book) return;
+const next = prompt("연결할 도서 대표 URL을 입력하세요 (비워두면 자동 검색 연결):", book.bookUrl || "");
+if (next !== null) {
+book.bookUrl = next.trim();
+saveData();
+render();
+}
+}
+
+function likeQuestion(bookId, qId) {
+const book = state.books.find(b => b.id === bookId);
+const q = book && book.questions.find(item => item.id === qId);
+if (q) {
+q.likes += 1;
+saveData();
+render();
+}
+}
+
+function copyText(txt) {
+navigator.clipboard && navigator.clipboard.writeText(txt);
+alert("질문이 클립보드에 복사되었습니다.");
+}
+
+function copyAllQuestions(bookId) {
+const book = state.books.find(b => b.id === bookId);
+if (!book) return;
+const lines = [
+[질문서가] 《${book.title}》 (${book.author}) - ${book.category},
+도서 링크: ${getResolvedBookUrl(book)},
+"",
+...book.questions.map((q, i) => Q${i + 1}. ${q.text})
+].join("\n");
+navigator.clipboard && navigator.clipboard.writeText(lines);
+alert("도서 링크와 전체 발제문이 복사되었습니다.");
+}
+
+function openNewBookModal() {
+document.getElementById("bookModal").classList.add("open");
+}
+function openBackupModal() {
+document.getElementById("backupModal").classList.add("open");
+}
+function closeModal(id) {
+document.getElementById(id).classList.remove("open");
+}
+
+function saveNewBook() {
+const category = document.getElementById("mCategory").value;
+const title = document.getElementById("mTitle").value.trim();
+const author = document.getElementById("mAuthor").value.trim();
+const bookUrl = document.getElementById("mBookUrl").value.trim();
+const question = document.getElementById("mQuestion").value.trim();
+const refUrl = document.getElementById("mRefUrl").value.trim();
+const user = document.getElementById("mUser").value.trim() || "독서기록자";
+
+if (!title || !author || !question) {  
+  return alert("도서명, 저자, 첫 번째 질문을 모두 입력해 주세요.");  
+}  
+
+const newBook = {  
+  id: "b" + Date.now(),  
+  category,  
+  title,  
+  author,  
+  bookUrl,  
+  questions: [{  
+    id: "q" + Date.now(),  
+    text: question,  
+    author: user,  
+    likes: 1,  
+    refUrl,  
+    mine: true,  
+    updatedAt: new Date().toISOString().slice(0, 10)  
+  }]  
+};  
+state.books.unshift(newBook);  
+saveData();  
+closeModal("bookModal");  
+document.getElementById("mTitle").value = "";  
+document.getElementById("mAuthor").value = "";  
+document.getElementById("mBookUrl").value = "";  
+document.getElementById("mQuestion").value = "";  
+document.getElementById("mRefUrl").value = "";  
+state.activeBookId = newBook.id;  
+render();
+
+}
+
+function toggleMobileSim() {
+document.body.classList.toggle("mobile-sim");
+const active = document.body.classList.contains("mobile-sim");
+document.getElementById("simBtn").textContent = active ? "🖥️ PC 화면 보기" : "📱 모바일 앱 보기";
+}
+
+function switchTab(tab) {
+document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+const target = document.getElementById("nav-" + tab);
+if (target) target.classList.add("active");
+
+if (tab === "home") {  
+  state.selectedCategory = "전체";  
+  state.onlyMine = false;  
+  goHome();  
+} else if (tab === "cats") {  
+  state.onlyMine = false;  
+  goHome();  
+  window.scrollTo({ top: 0, behavior: "smooth" });  
+} else if (tab === "my") {  
+  state.onlyMine = true;  
+  goHome();  
+  openBackupModal();  
+}
+
+}
+
+function exportJson() {
+const blob = new Blob([JSON.stringify(state.books, null, 2)], { type: "application/json" });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "질문서가_백업_" + new Date().toISOString().slice(0, 10) + ".json";
+a.click();
+}
+
+function importJson(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(ev) {
+try {
+const imported = JSON.parse(ev.target.result);
+if (!Array.isArray(imported)) throw new Error();
+const existingIds = new Set(state.books.map(b => b.id));
+imported.forEach(b => {
+if (!existingIds.has(b.id)) state.books.push(b);
+});
+saveData();
+render();
+closeModal("backupModal");
+alert("백업 데이터를 성공적으로 병합했습니다!");
+} catch (err) {
+alert("올바른 질문서가 백업 JSON 파일이 아닙니다.");
+}
+};
+reader.readAsText(file);
+}
+
+loadData();
+render();
+</script>
+
+</body>  
+</html>  
